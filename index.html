@@ -1,33 +1,216 @@
-<div class="card">
-  <h2>1. Scan or Estimate Meal</h2>
-  <label for="photo-input">Take or upload meal photo</label>
-  <input id="photo-input" type="file" accept="image/*" capture="environment" />
-  <img id="photo-preview" class="preview" alt="Meal preview" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacroVision AI</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .container { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat { background: rgba(15, 23, 42, 0.55); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat strong { display: block; font-size: 16px; color: var(--text); }
+    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
+    input, select, button {
+      width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px;
+    }
+    button { background: var(--accent); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: #334155; color: var(--text); font-weight: 600; }
+    .preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-top: 10px; display: none; }
+    .meal-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+    .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .small { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h1>MacroVision AI</h1>
+          <p id="greeting">Daily protein, carbs, and fat logger</p>
+        </div>
+        <span class="small" id="calories-total">0 / 2200 kcal</span>
+      </div>
+      <div class="grid-3">
+        <div class="stat"><span class="small">Protein</span><strong id="p-total">0g / 160g</strong></div>
+        <div class="stat"><span class="small">Carbs</span><strong id="c-total">0g / 220g</strong></div>
+        <div class="stat"><span class="small">Fat</span><strong id="f-total">0g / 65g</strong></div>
+      </div>
+    </div>
 
-  <label for="preset-meal">Meal preset (or type your own name)</label>
-  <select id="preset-meal">
-    <option value="chicken_rice">Chicken Breast & Rice (per 100g: 22g P / 14g C / 2.5g F)</option>
-    <option value="eggs_oats">Eggs & Oats Bowl (per 100g: 12g P / 28g C / 8g F)</option>
-    <option value="salmon_potato">Salmon & Roasted Potatoes (per 100g: 16g P / 18g C / 9g F)</option>
-  </select>
+    <div class="card">
+      <h2>1. Scan or Estimate Meal</h2>
+      <label for="photo-input">Take or upload meal photo</label>
+      <input id="photo-input" type="file" accept="image/*" capture="environment" />
+      <img id="photo-preview" class="preview" alt="Meal preview" />
 
-  <label for="meal-name">Meal label</label>
-  <input id="meal-name" type="text" placeholder="e.g., Post-workout bowl" />
+      <label for="preset-meal">Meal preset (or type your own name)</label>
+      <select id="preset-meal">
+        <option value="chicken_rice">Chicken Breast & Rice (per 100g: 22g P / 14g C / 2.5g F)</option>
+        <option value="eggs_oats">Eggs & Oats Bowl (per 100g: 12g P / 28g C / 8g F)</option>
+        <option value="salmon_potato">Salmon & Roasted Potatoes (per 100g: 16g P / 18g C / 9g F)</option>
+      </select>
 
-  <label for="grams-input">Estimated portion weight (grams)</label>
-  <input id="grams-input" type="number" min="10" max="2000" value="250" />
+      <label for="meal-name">Meal label</label>
+      <input id="meal-name" type="text" placeholder="e.g., Post-workout bowl" />
 
-  <div class="grid-3" style="margin-top: 12px;">
-    <div class="stat"><span class="small">Est. Protein</span><strong id="est-p">55g</strong></div>
-    <div class="stat"><span class="small">Est. Carbs</span><strong id="est-c">35g</strong></div>
-    <div class="stat"><span class="small">Est. Fat</span><strong id="est-f">6.3g</strong></div>
+      <label for="grams-input">Estimated portion weight (grams)</label>
+      <input id="grams-input" type="number" min="10" max="2000" value="250" />
+
+      <div class="grid-3" style="margin-top: 12px;">
+        <div class="stat"><span class="small">Est. Protein</span><strong id="est-p">55g</strong></div>
+        <div class="stat"><span class="small">Est. Carbs</span><strong id="est-c">35g</strong></div>
+        <div class="stat"><span class="small">Est. Fat</span><strong id="est-f">6.3g</strong></div>
+      </div>
+
+      <button id="log-meal-btn" style="margin-top: 12px;">Log Meal to Journal</button>
+    </div>
+
+    <div class="card">
+      <h2>2. Today's Journal</h2>
+      <div id="journal-list"><p>No meals logged yet.</p></div>
+      <button id="clear-btn" class="secondary" style="margin-top: 12px;">Clear Today's Log</button>
+    </div>
   </div>
 
-  <button id="log-meal-btn" style="margin-top: 12px;">Log Meal to Journal</button>
-</div>
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById("greeting").textContent = `Welcome, ${user.first_name} — track daily macros`;
+      }
+    }
 
-<div class="card">
-  <h2>2. Today's Journal</h2>
-  <div id="journal-list"><p>No meals logged yet.</p></div>
-  <button id="clear-btn" class="secondary" style="margin-top: 12px;">Clear Today's Log</button>
-</div>
+    const PRESETS = {
+      chicken_rice: { label: "Chicken & Rice", p100: 22, c100: 14, f100: 2.5 },
+      eggs_oats: { label: "Eggs & Oats Bowl", p100: 12, c100: 28, f100: 8.0 },
+      salmon_potato: { label: "Salmon & Potatoes", p100: 16, c100: 18, f100: 9.0 }
+    };
+    const TARGETS = { p: 160, c: 220, f: 65, kcal: 2200 };
+    const STORAGE_KEY = "macrovision_meals_v1";
+
+    const presetEl = document.getElementById("preset-meal");
+    const gramsEl = document.getElementById("grams-input");
+    const mealNameEl = document.getElementById("meal-name");
+    const photoInputEl = document.getElementById("photo-input");
+    const photoPreviewEl = document.getElementById("photo-preview");
+
+    function calcMacros(presetKey, grams) {
+      const base = PRESETS[presetKey] || PRESETS.chicken_rice;
+      const factor = Math.max(0, Number(grams) || 0) / 100;
+      const p = +(base.p100 * factor).toFixed(1);
+      const c = +(base.c100 * factor).toFixed(1);
+      const f = +(base.f100 * factor).toFixed(1);
+      const kcal = Math.round(p * 4 + c * 4 + f * 9);
+      return { p, c, f, kcal };
+    }
+
+    function updatePreviewEstimate() {
+      const est = calcMacros(presetEl.value, gramsEl.value);
+      document.getElementById("est-p").textContent = `${est.p}g`;
+      document.getElementById("est-c").textContent = `${est.c}g`;
+      document.getElementById("est-f").textContent = `${est.f}g`;
+    }
+
+    function loadMeals() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMeals(meals) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meals));
+    }
+
+    function render() {
+      const meals = loadMeals();
+      const totals = meals.reduce(
+        (acc, m) => ({
+          p: acc.p + m.p,
+          c: acc.c + m.c,
+          f: acc.f + m.f,
+          kcal: acc.kcal + m.kcal
+        }),
+        { p: 0, c: 0, f: 0, kcal: 0 }
+      );
+
+      document.getElementById("p-total").textContent = `${totals.p.toFixed(1)}g / ${TARGETS.p}g`;
+      document.getElementById("c-total").textContent = `${totals.c.toFixed(1)}g / ${TARGETS.c}g`;
+      document.getElementById("f-total").textContent = `${totals.f.toFixed(1)}g / ${TARGETS.f}g`;
+      document.getElementById("calories-total").textContent = `${totals.kcal} / ${TARGETS.kcal} kcal`;
+
+      const listEl = document.getElementById("journal-list");
+      if (!meals.length) {
+        listEl.innerHTML = "<p>No meals logged yet.</p>";
+        return;
+      }
+      listEl.innerHTML = meals
+        .map(
+          (m) => `
+          <div class="meal-item">
+            <div class="row">
+              <strong>${m.name} (${m.grams}g)</strong>
+              <span class="small">${m.kcal} kcal</span>
+            </div>
+            <p class="small">P: ${m.p}g · C: ${m.c}g · F: ${m.f}g</p>
+          </div>`
+        )
+        .join("");
+    }
+
+    photoInputEl.addEventListener("change", () => {
+      const file = photoInputEl.files && photoInputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        photoPreviewEl.src = reader.result;
+        photoPreviewEl.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    presetEl.addEventListener("change", updatePreviewEstimate);
+    gramsEl.addEventListener("input", updatePreviewEstimate);
+
+    document.getElementById("log-meal-btn").addEventListener("click", () => {
+      const grams = Math.max(10, Number(gramsEl.value) || 100);
+      const preset = PRESETS[presetEl.value] || PRESETS.chicken_rice;
+      const name = (mealNameEl.value || preset.label).trim();
+      const est = calcMacros(presetEl.value, grams);
+      const meals = loadMeals();
+      meals.unshift({ name, grams, ...est });
+      saveMeals(meals);
+      mealNameEl.value = "";
+      render();
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      saveMeals([]);
+      render();
+    });
+
+    updatePreviewEstimate();
+    render();
+  </script>
+</body>
+</html>
