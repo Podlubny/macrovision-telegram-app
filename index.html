@@ -12,79 +12,199 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
+      --protein: #38bdf8;
+      --carbs: #facc15;
+      --fat: #fb7185;
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    .container { max-width: 540px; margin: 0 auto; display: grid; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     h1, h2, h3 { margin: 0 0 8px; }
     p { margin: 4px 0; color: var(--muted); font-size: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .stat { background: rgba(15, 23, 42, 0.55); border-radius: 10px; padding: 10px; text-align: center; }
-    .stat strong { display: block; font-size: 16px; color: var(--text); }
-    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
-    input, select, button {
-      width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+    .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .profiles-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .profile-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--muted); font-weight: 600; cursor: pointer;
+    }
+    .profile-btn.active {
+      background: rgba(34, 197, 94, 0.15); border-color: var(--accent); color: var(--text);
+    }
+
+    .ring-wrap { display: flex; gap: 16px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .ring-box { position: relative; width: 148px; height: 148px; flex: 0 0 148px; }
+    .ring-box svg { width: 148px; height: 148px; transform: rotate(-90deg); }
+    .ring-center {
+      position: inset; position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: none;
+    }
+    .ring-center strong { font-size: 20px; line-height: 1.1; }
+    .ring-center span { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .macro-breakdown { flex: 1; min-width: 200px; display: grid; gap: 8px; }
+    .macro-row { background: rgba(15, 23, 42, 0.55); border-radius: 10px; padding: 8px 10px; }
+    .macro-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .bar-bg { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    input, button {
+      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px;
     }
-    button { background: var(--accent); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
-    button.secondary { background: #334155; color: var(--text); font-weight: 600; }
-    .preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-top: 10px; display: none; }
+    button.primary { background: var(--accent); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: #334155; color: var(--text); font-weight: 600; cursor: pointer; }
+    button.danger-sm {
+      width: auto; margin-top: 0; padding: 4px 8px; font-size: 12px;
+      background: transparent; border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .preview { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; margin-top: 10px; display: none; }
     .meal-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
-    .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .small { font-size: 12px; color: var(--muted); }
+    details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card">
+      <div class="profiles-bar">
+        <button type="button" class="profile-btn active" id="tab-p1">Person 1</button>
+        <button type="button" class="profile-btn" id="tab-p2">Person 2</button>
+      </div>
       <div class="row">
         <div>
-          <h1>MacroVision AI</h1>
-          <p id="greeting">Daily protein, carbs, and fat logger</p>
+          <h1 id="active-profile-title">Person 1</h1>
+          <p id="greeting">Shared 2-person macro tracker</p>
         </div>
-        <span class="small" id="calories-total">0 / 2200 kcal</span>
+        <span class="small" id="kcal-summary">0 / 2200 kcal</span>
       </div>
-      <div class="grid-3">
-        <div class="stat"><span class="small">Protein</span><strong id="p-total">0g / 160g</strong></div>
-        <div class="stat"><span class="small">Carbs</span><strong id="c-total">0g / 220g</strong></div>
-        <div class="stat"><span class="small">Fat</span><strong id="f-total">0g / 65g</strong></div>
+
+      <div class="ring-wrap">
+        <div class="ring-box">
+          <svg viewBox="0 0 140 140">
+            <!-- Base track -->
+            <circle cx="70" cy="70" r="56" fill="none" stroke="#0f172a" stroke-width="12" />
+            <!-- Protein arc -->
+            <circle id="ring-p" cx="70" cy="70" r="56" fill="none" stroke="var(--protein)" stroke-width="12" stroke-linecap="round" />
+            <!-- Carbs arc -->
+            <circle id="ring-c" cx="70" cy="70" r="43" fill="none" stroke="var(--carbs)" stroke-width="10" stroke-linecap="round" />
+            <!-- Fat arc -->
+            <circle id="ring-f" cx="70" cy="70" r="31" fill="none" stroke="var(--fat)" stroke-width="8" stroke-linecap="round" />
+          </svg>
+          <div class="ring-center">
+            <strong id="ring-kcal">0</strong>
+            <span id="ring-target">/ 2200 kcal</span>
+          </div>
+        </div>
+
+        <div class="macro-breakdown">
+          <div class="macro-row">
+            <div class="macro-top">
+              <span><i class="dot" style="background:var(--protein)"></i>Protein</span>
+              <strong id="p-text">0g / 160g</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="p-bar" style="background:var(--protein);width:0%"></div></div>
+          </div>
+
+          <div class="macro-row">
+            <div class="macro-top">
+              <span><i class="dot" style="background:var(--carbs)"></i>Carbs</span>
+              <strong id="c-text">0g / 220g</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="c-bar" style="background:var(--carbs);width:0%"></div></div>
+          </div>
+
+          <div class="macro-row">
+            <div class="macro-top">
+              <span><i class="dot" style="background:var(--fat)"></i>Fat</span>
+              <strong id="f-text">0g / 65g</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="f-bar" style="background:var(--fat);width:0%"></div></div>
+          </div>
+        </div>
       </div>
+
+      <details>
+        <summary>Edit active profile name & daily macro targets</summary>
+        <label for="profile-name-input">Profile name</label>
+        <input id="profile-name-input" type="text" placeholder="e.g., Person 1" />
+        <div class="grid-3">
+          <div>
+            <label for="target-p">Protein goal (g)</label>
+            <input id="target-p" type="number" min="20" max="500" />
+          </div>
+          <div>
+            <label for="target-c">Carbs goal (g)</label>
+            <input id="target-c" type="number" min="0" max="900" />
+          </div>
+          <div>
+            <label for="target-f">Fat goal (g)</label>
+            <input id="target-f" type="number" min="10" max="300" />
+          </div>
+        </div>
+        <button type="button" class="secondary" id="save-profile-btn" style="margin-top:10px;">Save Profile & Goals</button>
+      </details>
     </div>
 
     <div class="card">
-      <h2>1. Scan or Estimate Meal</h2>
-      <label for="photo-input">Take or upload meal photo</label>
+      <h2>Log Meal</h2>
+      <label for="photo-input">Meal photo (optional)</label>
       <input id="photo-input" type="file" accept="image/*" capture="environment" />
       <img id="photo-preview" class="preview" alt="Meal preview" />
 
-      <label for="preset-meal">Meal preset (or type your own name)</label>
-      <select id="preset-meal">
-        <option value="chicken_rice">Chicken Breast & Rice (per 100g: 22g P / 14g C / 2.5g F)</option>
-        <option value="eggs_oats">Eggs & Oats Bowl (per 100g: 12g P / 28g C / 8g F)</option>
-        <option value="salmon_potato">Salmon & Roasted Potatoes (per 100g: 16g P / 18g C / 9g F)</option>
-      </select>
+      <label for="meal-name">Meal name</label>
+      <input id="meal-name" type="text" placeholder="e.g., Chicken bowl, Greek yogurt, steak" />
 
-      <label for="meal-name">Meal label</label>
-      <input id="meal-name" type="text" placeholder="e.g., Post-workout bowl" />
-
-      <label for="grams-input">Estimated portion weight (grams)</label>
-      <input id="grams-input" type="number" min="10" max="2000" value="250" />
-
-      <div class="grid-3" style="margin-top: 12px;">
-        <div class="stat"><span class="small">Est. Protein</span><strong id="est-p">55g</strong></div>
-        <div class="stat"><span class="small">Est. Carbs</span><strong id="est-c">35g</strong></div>
-        <div class="stat"><span class="small">Est. Fat</span><strong id="est-f">6.3g</strong></div>
+      <div class="grid-2">
+        <div>
+          <label for="grams-input">Portion weight (g)</label>
+          <input id="grams-input" type="number" min="1" max="3000" value="200" />
+        </div>
+        <div>
+          <label for="entry-mode">Enter macros as</label>
+          <select id="entry-mode" style="width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:var(--text);font-size:14px;">
+            <option value="total">Total for this portion</option>
+            <option value="per100">Per 100g (scaled to grams)</option>
+          </select>
+        </div>
       </div>
 
-      <button id="log-meal-btn" style="margin-top: 12px;">Log Meal to Journal</button>
+      <div class="grid-3">
+        <div>
+          <label for="in-p">Protein (g)</label>
+          <input id="in-p" type="number" min="0" max="500" step="0.1" value="30" />
+        </div>
+        <div>
+          <label for="in-c">Carbs (g)</label>
+          <input id="in-c" type="number" min="0" max="500" step="0.1" value="25" />
+        </div>
+        <div>
+          <label for="in-f">Fat (g)</label>
+          <input id="in-f" type="number" min="0" max="300" step="0.1" value="8" />
+        </div>
+      </div>
+
+      <p class="small" style="margin-top:10px;">
+        Calculated meal: <strong id="calc-preview" style="color:var(--text)">30g P · 25g C · 8g F · 292 kcal</strong>
+      </p>
+
+      <button type="button" class="primary" id="log-meal-btn" style="margin-top:10px;">Add to Journal</button>
     </div>
 
     <div class="card">
-      <h2>2. Today's Journal</h2>
-      <div id="journal-list"><p>No meals logged yet.</p></div>
-      <button id="clear-btn" class="secondary" style="margin-top: 12px;">Clear Today's Log</button>
+      <div class="row">
+        <h2 style="margin:0;">Journal</h2>
+        <span class="small" id="journal-count">0 entries</span>
+      </div>
+      <div id="journal-list"><p>No meals logged yet for this profile.</p></div>
+      <button type="button" class="secondary" id="clear-btn" style="margin-top:12px;">Clear Profile Log</button>
     </div>
   </div>
 
@@ -95,56 +215,110 @@
       tg.expand();
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user && user.first_name) {
-        document.getElementById("greeting").textContent = `Welcome, ${user.first_name} — track daily macros`;
+        document.getElementById("greeting").textContent = `Signed in via Telegram as ${user.first_name}`;
       }
     }
 
-    const PRESETS = {
-      chicken_rice: { label: "Chicken & Rice", p100: 22, c100: 14, f100: 2.5 },
-      eggs_oats: { label: "Eggs & Oats Bowl", p100: 12, c100: 28, f100: 8.0 },
-      salmon_potato: { label: "Salmon & Potatoes", p100: 16, c100: 18, f100: 9.0 }
+    const STORAGE_KEY = "macrovision_two_person_v1";
+
+    const DEFAULT_STATE = {
+      activeId: "p1",
+      profiles: {
+        p1: { name: "Person 1", targets: { p: 160, c: 220, f: 65 }, meals: [] },
+        p2: { name: "Person 2", targets: { p: 130, c: 180, f: 55 }, meals: [] }
+      }
     };
-    const TARGETS = { p: 160, c: 220, f: 65, kcal: 2200 };
-    const STORAGE_KEY = "macrovision_meals_v1";
 
-    const presetEl = document.getElementById("preset-meal");
-    const gramsEl = document.getElementById("grams-input");
-    const mealNameEl = document.getElementById("meal-name");
-    const photoInputEl = document.getElementById("photo-input");
-    const photoPreviewEl = document.getElementById("photo-preview");
-
-    function calcMacros(presetKey, grams) {
-      const base = PRESETS[presetKey] || PRESETS.chicken_rice;
-      const factor = Math.max(0, Number(grams) || 0) / 100;
-      const p = +(base.p100 * factor).toFixed(1);
-      const c = +(base.c100 * factor).toFixed(1);
-      const f = +(base.f100 * factor).toFixed(1);
-      const kcal = Math.round(p * 4 + c * 4 + f * 9);
-      return { p, c, f, kcal };
-    }
-
-    function updatePreviewEstimate() {
-      const est = calcMacros(presetEl.value, gramsEl.value);
-      document.getElementById("est-p").textContent = `${est.p}g`;
-      document.getElementById("est-c").textContent = `${est.c}g`;
-      document.getElementById("est-f").textContent = `${est.f}g`;
-    }
-
-    function loadMeals() {
+    function loadState() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!raw || !raw.profiles || !raw.profiles.p1 || !raw.profiles.p2) return structuredClone(DEFAULT_STATE);
+        return {
+          activeId: raw.activeId === "p2" ? "p2" : "p1",
+          profiles: {
+            p1: {
+              name: raw.profiles.p1.name || "Person 1",
+              targets: {
+                p: Number(raw.profiles.p1.targets?.p) || 160,
+                c: Number(raw.profiles.p1.targets?.c) || 220,
+                f: Number(raw.profiles.p1.targets?.f) || 65
+              },
+              meals: Array.isArray(raw.profiles.p1.meals) ? raw.profiles.p1.meals : []
+            },
+            p2: {
+              name: raw.profiles.p2.name || "Person 2",
+              targets: {
+                p: Number(raw.profiles.p2.targets?.p) || 130,
+                c: Number(raw.profiles.p2.targets?.c) || 180,
+                f: Number(raw.profiles.p2.targets?.f) || 55
+              },
+              meals: Array.isArray(raw.profiles.p2.meals) ? raw.profiles.p2.meals : []
+            }
+          }
+        };
       } catch {
-        return [];
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function saveMeals(meals) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(meals));
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function currentProfile() {
+      return state.profiles[state.activeId];
+    }
+
+    function calcKcal(p, c, f) {
+      return Math.round(p * 4 + c * 4 + f * 9);
+    }
+
+    function getMealValues() {
+      const grams = Math.max(1, Number(document.getElementById("grams-input").value) || 100);
+      const mode = document.getElementById("entry-mode").value;
+      const rawP = Math.max(0, Number(document.getElementById("in-p").value) || 0);
+      const rawC = Math.max(0, Number(document.getElementById("in-c").value) || 0);
+      const rawF = Math.max(0, Number(document.getElementById("in-f").value) || 0);
+      const factor = mode === "per100" ? grams / 100 : 1;
+      const p = +(rawP * factor).toFixed(1);
+      const c = +(rawC * factor).toFixed(1);
+      const f = +(rawF * factor).toFixed(1);
+      const kcal = calcKcal(p, c, f);
+      return { grams, p, c, f, kcal };
+    }
+
+    function updateCalcPreview() {
+      const m = getMealValues();
+      document.getElementById("calc-preview").textContent = `${m.p}g P · ${m.c}g C · ${m.f}g F · ${m.kcal} kcal`;
+    }
+
+    function setCircleProgress(el, radius, ratio) {
+      const circumference = 2 * Math.PI * radius;
+      const clamped = Math.max(0, Math.min(1, ratio || 0));
+      el.style.strokeDasharray = `${circumference}`;
+      el.style.strokeDashoffset = `${circumference * (1 - clamped)}`;
+    }
+
+    function syncProfileInputs() {
+      const prof = currentProfile();
+      document.getElementById("profile-name-input").value = prof.name;
+      document.getElementById("target-p").value = prof.targets.p;
+      document.getElementById("target-c").value = prof.targets.c;
+      document.getElementById("target-f").value = prof.targets.f;
     }
 
     function render() {
-      const meals = loadMeals();
-      const totals = meals.reduce(
+      const prof = currentProfile();
+      const targetKcal = calcKcal(prof.targets.p, prof.targets.c, prof.targets.f);
+
+      document.getElementById("tab-p1").textContent = state.profiles.p1.name;
+      document.getElementById("tab-p2").textContent = state.profiles.p2.name;
+      document.getElementById("tab-p1").classList.toggle("active", state.activeId === "p1");
+      document.getElementById("tab-p2").classList.toggle("active", state.activeId === "p2");
+      document.getElementById("active-profile-title").textContent = prof.name;
+
+      const totals = prof.meals.reduce(
         (acc, m) => ({
           p: acc.p + m.p,
           c: acc.c + m.c,
@@ -154,23 +328,44 @@
         { p: 0, c: 0, f: 0, kcal: 0 }
       );
 
-      document.getElementById("p-total").textContent = `${totals.p.toFixed(1)}g / ${TARGETS.p}g`;
-      document.getElementById("c-total").textContent = `${totals.c.toFixed(1)}g / ${TARGETS.c}g`;
-      document.getElementById("f-total").textContent = `${totals.f.toFixed(1)}g / ${TARGETS.f}g`;
-      document.getElementById("calories-total").textContent = `${totals.kcal} / ${TARGETS.kcal} kcal`;
+      document.getElementById("ring-kcal").textContent = `${totals.kcal}`;
+      document.getElementById("ring-target").textContent = `/ ${targetKcal} kcal`;
+      document.getElementById("kcal-summary").textContent = `${totals.kcal} / ${targetKcal} kcal`;
+
+      const pRatio = totals.p / (prof.targets.p || 1);
+      const cRatio = totals.c / (prof.targets.c || 1);
+      const fRatio = totals.f / (prof.targets.f || 1);
+
+      setCircleProgress(document.getElementById("ring-p"), 56, pRatio);
+      setCircleProgress(document.getElementById("ring-c"), 43, cRatio);
+      setCircleProgress(document.getElementById("ring-f"), 31, fRatio);
+
+      document.getElementById("p-text").textContent = `${totals.p.toFixed(1)}g / ${prof.targets.p}g`;
+      document.getElementById("c-text").textContent = `${totals.c.toFixed(1)}g / ${prof.targets.c}g`;
+      document.getElementById("f-text").textContent = `${totals.f.toFixed(1)}g / ${prof.targets.f}g`;
+
+      document.getElementById("p-bar").style.width = `${Math.min(100, pRatio * 100)}%`;
+      document.getElementById("c-bar").style.width = `${Math.min(100, cRatio * 100)}%`;
+      document.getElementById("f-bar").style.width = `${Math.min(100, fRatio * 100)}%`;
+
+      document.getElementById("journal-count").textContent = `${prof.meals.length} ${prof.meals.length === 1 ? "entry" : "entries"}`;
 
       const listEl = document.getElementById("journal-list");
-      if (!meals.length) {
-        listEl.innerHTML = "<p>No meals logged yet.</p>";
+      if (!prof.meals.length) {
+        listEl.innerHTML = "<p>No meals logged yet for this profile.</p>";
         return;
       }
-      listEl.innerHTML = meals
+
+      listEl.innerHTML = prof.meals
         .map(
-          (m) => `
+          (m, idx) => `
           <div class="meal-item">
             <div class="row">
               <strong>${m.name} (${m.grams}g)</strong>
-              <span class="small">${m.kcal} kcal</span>
+              <div class="row" style="gap:6px;">
+                <span class="small">${m.kcal} kcal</span>
+                <button type="button" class="danger-sm" data-del="${idx}">Remove</button>
+              </div>
             </div>
             <p class="small">P: ${m.p}g · C: ${m.c}g · F: ${m.f}g</p>
           </div>`
@@ -178,38 +373,74 @@
         .join("");
     }
 
-    photoInputEl.addEventListener("change", () => {
-      const file = photoInputEl.files && photoInputEl.files[0];
+    function switchProfile(id) {
+      state.activeId = id;
+      saveState();
+      syncProfileInputs();
+      render();
+    }
+
+    document.getElementById("tab-p1").addEventListener("click", () => switchProfile("p1"));
+    document.getElementById("tab-p2").addEventListener("click", () => switchProfile("p2"));
+
+    document.getElementById("save-profile-btn").addEventListener("click", () => {
+      const prof = currentProfile();
+      const nameInput = document.getElementById("profile-name-input").value.trim();
+      prof.name = nameInput || (state.activeId === "p1" ? "Person 1" : "Person 2");
+      prof.targets.p = Math.max(10, Number(document.getElementById("target-p").value) || 160);
+      prof.targets.c = Math.max(0, Number(document.getElementById("target-c").value) || 220);
+      prof.targets.f = Math.max(5, Number(document.getElementById("target-f").value) || 65);
+      saveState();
+      syncProfileInputs();
+      render();
+    });
+
+    ["grams-input", "entry-mode", "in-p", "in-c", "in-f"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateCalcPreview);
+      document.getElementById(id).addEventListener("change", updateCalcPreview);
+    });
+
+    document.getElementById("photo-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      const img = document.getElementById("photo-preview");
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        photoPreviewEl.src = reader.result;
-        photoPreviewEl.style.display = "block";
+        img.src = reader.result;
+        img.style.display = "block";
       };
       reader.readAsDataURL(file);
     });
 
-    presetEl.addEventListener("change", updatePreviewEstimate);
-    gramsEl.addEventListener("input", updatePreviewEstimate);
-
     document.getElementById("log-meal-btn").addEventListener("click", () => {
-      const grams = Math.max(10, Number(gramsEl.value) || 100);
-      const preset = PRESETS[presetEl.value] || PRESETS.chicken_rice;
-      const name = (mealNameEl.value || preset.label).trim();
-      const est = calcMacros(presetEl.value, grams);
-      const meals = loadMeals();
-      meals.unshift({ name, grams, ...est });
-      saveMeals(meals);
-      mealNameEl.value = "";
+      const nameEl = document.getElementById("meal-name");
+      const name = nameEl.value.trim() || "Meal";
+      const values = getMealValues();
+      const prof = currentProfile();
+      prof.meals.unshift({ name, ...values });
+      saveState();
+      nameEl.value = "";
+      render();
+    });
+
+    document.getElementById("journal-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-del"));
+      const prof = currentProfile();
+      prof.meals.splice(idx, 1);
+      saveState();
       render();
     });
 
     document.getElementById("clear-btn").addEventListener("click", () => {
-      saveMeals([]);
+      currentProfile().meals = [];
+      saveState();
       render();
     });
 
-    updatePreviewEstimate();
+    syncProfileInputs();
+    updateCalcPreview();
     render();
   </script>
 </body>
