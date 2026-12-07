@@ -1,0 +1,33 @@
+<div class="card">
+  <h2>1. Scan or Estimate Meal</h2>
+  <label for="photo-input">Take or upload meal photo</label>
+  <input id="photo-input" type="file" accept="image/*" capture="environment" />
+  <img id="photo-preview" class="preview" alt="Meal preview" />
+
+  <label for="preset-meal">Meal preset (or type your own name)</label>
+  <select id="preset-meal">
+    <option value="chicken_rice">Chicken Breast & Rice (per 100g: 22g P / 14g C / 2.5g F)</option>
+    <option value="eggs_oats">Eggs & Oats Bowl (per 100g: 12g P / 28g C / 8g F)</option>
+    <option value="salmon_potato">Salmon & Roasted Potatoes (per 100g: 16g P / 18g C / 9g F)</option>
+  </select>
+
+  <label for="meal-name">Meal label</label>
+  <input id="meal-name" type="text" placeholder="e.g., Post-workout bowl" />
+
+  <label for="grams-input">Estimated portion weight (grams)</label>
+  <input id="grams-input" type="number" min="10" max="2000" value="250" />
+
+  <div class="grid-3" style="margin-top: 12px;">
+    <div class="stat"><span class="small">Est. Protein</span><strong id="est-p">55g</strong></div>
+    <div class="stat"><span class="small">Est. Carbs</span><strong id="est-c">35g</strong></div>
+    <div class="stat"><span class="small">Est. Fat</span><strong id="est-f">6.3g</strong></div>
+  </div>
+
+  <button id="log-meal-btn" style="margin-top: 12px;">Log Meal to Journal</button>
+</div>
+
+<div class="card">
+  <h2>2. Today's Journal</h2>
+  <div id="journal-list"><p>No meals logged yet.</p></div>
+  <button id="clear-btn" class="secondary" style="margin-top: 12px;">Clear Today's Log</button>
+</div>
